@@ -72,6 +72,12 @@ Build an Android APK (needs the Android SDK):
 flutter build apk --release
 ```
 
+Build the website (output in `build/web`):
+
+```bash
+flutter build web
+```
+
 Regenerate the app icon after changing the logo:
 
 ```bash

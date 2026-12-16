@@ -1,5 +1,5 @@
 // Draws the دوّام app icon (crescent + three beads, sky theme) in every size
-// iOS and Android need, straight into the platform folders.
+// iOS, Android and the website need, straight into the platform folders.
 // Run: flutter test tool/generate_icon_test.dart
 import 'dart:convert';
 import 'dart:io';
@@ -11,7 +11,7 @@ const _accent = ui.Color(0xFF8EC5F0);
 const _onAccent = ui.Color(0xFF14233D);
 const _white = ui.Color(0xFFFFFFFF);
 
-/// [rounded]: Android legacy icons get rounded corners; iOS adds its own mask.
+/// [rounded]: Android legacy and web icons get rounded corners; iOS adds its own mask.
 Future<void> _draw(String path, int px, {bool rounded = false}) async {
   final size = px.toDouble();
   final k = size / 120; // the logo is designed on a 120×120 grid
@@ -57,6 +57,13 @@ void main() {
     const android = {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192};
     for (final e in android.entries) {
       await _draw('android/app/src/main/res/mipmap-${e.key}/ic_launcher.png', e.value, rounded: true);
+    }
+
+    // Website: tab icon, install icons, and maskable ones the system crops itself.
+    await _draw('web/favicon.png', 64, rounded: true);
+    for (final px in [192, 512]) {
+      await _draw('web/icons/Icon-$px.png', px, rounded: true);
+      await _draw('web/icons/Icon-maskable-$px.png', px);
     }
     expect(File('$iosDir/Icon-App-1024x1024@1x.png').existsSync(), isTrue);
   });

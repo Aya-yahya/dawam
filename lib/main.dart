@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:material_ui/material_ui.dart';
@@ -35,6 +36,18 @@ class DawamApp extends StatelessWidget {
             GlobalMaterialLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
           ],
+          // On the website, keep the phone-width layout centred on wide screens.
+          builder: !kIsWeb
+              ? null
+              : (context, child) => ColoredBox(
+                    color: DawamColors.of(context).bg,
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 600),
+                        child: ClipRect(child: child), // hides the page-edge shadow
+                      ),
+                    ),
+                  ),
           home: const HomeShell(),
         ),
       ),
