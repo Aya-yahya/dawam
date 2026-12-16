@@ -44,10 +44,18 @@ class HadithApi {
   final SharedPreferences _prefs;
   final http.Client _client;
 
+  static final _br = RegExp(r'\s*<br\s*/?>\s*', caseSensitive: false);
+
+  /// The source puts `<br>` before the narrator line; show a real line break.
+  static String _clean(String? raw) => (raw ?? '').replaceAll(_br, '\n').trim();
+
   static String _cacheKey(String bookId, int n) => 'hadith:$bookId:$n';
 
   /// Text saved on the phone from an earlier load, if any.
-  String? cached(String bookId, int n) => _prefs.getString(_cacheKey(bookId, n));
+  String? cached(String bookId, int n) {
+    final saved = _prefs.getString(_cacheKey(bookId, n));
+    return saved == null ? null : _clean(saved); // older versions saved the raw text
+  }
 
   /// Loads one hadith, from the phone first, otherwise from the internet.
   /// Throws if it is not cached and the internet is unavailable.
@@ -62,7 +70,7 @@ class HadithApi {
     }
     final json = jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
     final list = json['hadiths'] as List? ?? const [];
-    final text = list.isEmpty ? '' : ((list.first as Map)['text'] as String? ?? '').trim();
+    final text = list.isEmpty ? '' : _clean((list.first as Map)['text'] as String?);
     if (text.isNotEmpty) await _prefs.setString(_cacheKey(book.id, n), text);
     return HadithEntry(book, n, text);
   }
@@ -86,8 +94,8 @@ class HadithApi {
           if (((h as Map)['text'] as String? ?? '').trim().isNotEmpty)
             (
               (h['hadithnumber'] as num).toInt(),
-              (h['text'] as String).trim(),
-              normalizeAr(h['text'] as String),
+              _clean(h['text'] as String),
+              normalizeAr(_clean(h['text'] as String)),
             ),
       ];
       _books[book.id] = all;

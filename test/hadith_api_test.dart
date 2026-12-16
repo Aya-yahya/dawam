@@ -47,6 +47,22 @@ void main() {
     expect(await api.search(hadithBooks[1], 'ا'), isEmpty); // too short
   });
 
+  test('<br> from the source becomes a line break', () async {
+    final client = MockClient((req) async => _json(
+        '{"hadiths":[{"hadithnumber":3,"text":"مُؤْمِنٌ بِالْكَوْكَبِ .<br>رواه البخاري"}]}'));
+    final api = HadithApi(await SharedPreferences.getInstance(), client: client);
+    const clean = 'مُؤْمِنٌ بِالْكَوْكَبِ .\nرواه البخاري';
+    expect((await api.get(hadithBooks.first, 3)).text, clean);
+    expect((await api.search(hadithBooks.first, 'الكوكب . رواه')).single.text, clean);
+  });
+
+  test('<br> in text saved by an older version is cleaned too', () async {
+    SharedPreferences.setMockInitialValues({'hadith:nawawi:14': 'للجماعة .<br>رواه البخاري'});
+    final client = MockClient((_) async => fail('should not use the internet'));
+    final api = HadithApi(await SharedPreferences.getInstance(), client: client);
+    expect((await api.get(hadithBooks.first, 14)).text, 'للجماعة .\nرواه البخاري');
+  });
+
   test('a server error throws so the screen can say so', () async {
     final client = MockClient((_) async => _json('nope', 503));
     final api = HadithApi(await SharedPreferences.getInstance(), client: client);
