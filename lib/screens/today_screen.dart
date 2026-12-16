@@ -8,6 +8,7 @@ import '../theme/app_theme.dart';
 import '../utils/arabic.dart';
 import '../widgets/common.dart';
 import '../widgets/mascot.dart';
+import 'fiqh_screen.dart';
 import 'settings_screen.dart';
 
 enum _Tab { prayer, adhkar, quran, night }
@@ -70,6 +71,15 @@ class _TodayScreenState extends State<TodayScreen> {
             const SizedBox(height: 14),
           ],
           _quickRow(context, s, c, ramadan),
+          if (s.today.excused)
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton.icon(
+                onPressed: () => openHaydhChapter(context),
+                icon: const Icon(Icons.menu_book_outlined, size: 18),
+                label: const Text('أحكام الحيض والنفاس'),
+              ),
+            ),
           const SizedBox(height: 18),
           _tabBar(context, s, c),
           const SizedBox(height: 14),

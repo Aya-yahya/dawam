@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../state/app_state.dart';
 import 'adhkar_screen.dart';
-import 'hadith_screen.dart';
+import 'library_screen.dart';
 import 'progress_screen.dart';
 import 'quran_screen.dart';
 import 'today_screen.dart';
@@ -41,7 +41,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       TodayScreen(),
       QuranScreen(),
       AdhkarScreen(),
-      HadithScreen(),
+      LibraryScreen(),
       ProgressScreen(),
     ];
     return Scaffold(

@@ -113,4 +113,5 @@ Third-party parts keep their own licenses:
 
 - The Tajawal and El Messiri fonts are under the SIL Open Font License 1.1 (`assets/fonts/OFL-*.txt`).
 - Hadith texts come from [hadith-api](https://github.com/fawazahmed0/hadith-api), which is public domain. They are downloaded at runtime and are not stored in this repository.
+- The fiqh texts in `assets/fiqh/` are adapted from [OpenITI](https://openiti.org) under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (non-commercial). See `assets/fiqh/LICENSE.md`.
 

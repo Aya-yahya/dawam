@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../services/fiqh_library.dart';
 import '../services/prayer_service.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
@@ -156,6 +157,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
               TextButton(onPressed: s.refreshLocation, child: const Text('حدّثي موقعي')),
             ]),
           ),
+          const SizedBox(height: 24),
+          sectionTitle('المذهب', 'لقسم الفقه بس، ومش بيغيّر مواعيد الصلاة'),
+          Wrap(spacing: 6, runSpacing: 6, children: [
+            for (final m in Madhhab.values)
+              TogglePill(label: m.label, selected: s.madhhab == m, fillWhenOff: c.card, onTap: () => s.setMadhhab(m)),
+          ]),
           const SizedBox(height: 24),
           sectionTitle('اختاري صاحبتك', 'هتظهرلك في شاشة اليوم وتشجعك'),
           GridView.count(

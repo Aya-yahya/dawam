@@ -8,6 +8,7 @@ import '../data/content.dart';
 import '../data/day_record.dart';
 import '../data/muhasaba.dart';
 import '../data/points.dart';
+import '../services/fiqh_library.dart';
 import '../services/prayer_service.dart';
 import '../theme/app_theme.dart';
 
@@ -58,6 +59,12 @@ class AppState extends ChangeNotifier {
   /// Saved hadiths as 'bookId:number' (text is cached by HadithApi).
   Set<String> savedHadith = {};
 
+  /// Chosen madhhab for the fiqh section (null until picked).
+  Madhhab? madhhab;
+
+  /// Saved fiqh chapters as 'madhhab:chapterId'.
+  Set<String> savedFiqh = {};
+
   SharedPreferences get prefs => _prefs;
   Muhasaba muhasaba = Muhasaba();
 
@@ -79,6 +86,8 @@ class AppState extends ChangeNotifier {
     khatmaMonths = _prefs.getInt('khatmaMonths') ?? 1;
     khatmaStart = _prefs.getString('khatmaStart') ?? DayRecord.keyFor(DateTime.now());
     savedHadith = {...(_prefs.getStringList('savedHadithKeys') ?? const [])};
+    madhhab = Madhhab.values.asNameMap()[_prefs.getString('madhhab')];
+    savedFiqh = {...(_prefs.getStringList('savedFiqh') ?? const [])};
     final m = _prefs.getString('muhasaba');
     if (m != null) muhasaba = Muhasaba.fromJson(jsonDecode(m) as Map<String, dynamic>);
     _computeSchedule();
@@ -239,6 +248,20 @@ class AppState extends ChangeNotifier {
   void toggleSavedHadith(String key) {
     if (!savedHadith.remove(key)) savedHadith.add(key);
     _prefs.setStringList('savedHadithKeys', savedHadith.toList());
+    notifyListeners();
+  }
+
+  // ---------- Fiqh ----------
+
+  void setMadhhab(Madhhab m) {
+    madhhab = m;
+    _prefs.setString('madhhab', m.name);
+    notifyListeners();
+  }
+
+  void toggleSavedFiqh(String key) {
+    if (!savedFiqh.remove(key)) savedFiqh.add(key);
+    _prefs.setStringList('savedFiqh', savedFiqh.toList());
     notifyListeners();
   }
 
